@@ -1,0 +1,180 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f9bf2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chapuzón"><link rel="apple-touch-icon" href="/icono.png?k={{K}}"><title>Chapuzón</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;color:#fff;font:17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* From the Home Screen, iOS makes the page shorter than the screen and shows what is behind it: the deep water, never white */
+html{background:#031a4a}
+body{background:linear-gradient(#0f9bf2,#0a72d8 26%,#07449f 60%,#031a4a);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fondo{z-index:0}#agua{z-index:5}
+main{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.corta main{padding-bottom:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 10px 22px}
+h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.02em}
+#estado{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;background:#04306fb8;border-radius:99px;padding:6px 13px 6px 11px}#estado::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb648}#estado.si::before{background:#5ff0b4}
+#vacio{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 28px;text-align:center}
+#vacio p,#pista{font-size:27px;line-height:1.2;font-weight:750;letter-spacing:-.01em;text-wrap:balance}
+#vacio p{margin:0 auto 8px;max-width:12em}#vacio small{font-size:16px;color:#d3ebff;margin-bottom:26px}
+#pista{display:none;text-align:center;padding:12px 28px 6px;min-height:84px;align-content:center}
+/* Photos are paper prints, like the one Zima holds in the icon. What happened to each one is written on its margin. */
+#lista{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 20px 20px;display:none;gap:18px 16px;grid-template-columns:repeat(var(--col,1),1fr);align-content:start;justify-items:center}
+#lista:not(.fija){-webkit-mask:linear-gradient(#0000,#000 14px calc(100% - 40px),#0000);mask:linear-gradient(#0000,#000 14px calc(100% - 40px),#0000)}#lista.fija{align-content:center}
+.f{--b:9px;--t:21px;width:100%;background:#fff;border-radius:5px;padding:var(--b) var(--b) 0;box-shadow:0 10px 26px #02143a70;touch-action:pan-y;transform:rotate(var(--g,0deg));transition:opacity .25s,transform .25s}
+.f i{display:block;aspect-ratio:1;background:#cfe6f8 center/cover;pointer-events:none}
+.f::after{content:"";display:grid;place-items:center;height:calc(var(--t)*2);font:var(--t)/1 "Noteworthy","Bradley Hand",cursive;font-weight:700;color:#0a4fae;white-space:nowrap}
+.f.ya::after{content:"En tu Mac"}.f.mal::after{content:"No llegó, repite";color:#b3202c}
+[data-col="1"] .f{width:min(76vw,calc((100dvh - 440px)*var(--ar)));min-width:46vw}[data-col="1"] .f i{aspect-ratio:var(--ar)}
+[data-col="3"]{gap:12px 10px}[data-col="3"] .f{--b:5px;--t:12px}
+.f.fuera{opacity:.18;transform:rotate(var(--g,0deg)) scale(.94)}
+#lugar{display:none;flex:none;height:min(17dvh,140px)}
+.fija .f{touch-action:none}.con #vacio{display:none}.con #lista{display:grid}.con #pista,.con #lugar{display:block}
+label{display:block;margin:0 24px 16px;padding:17px;border-radius:18px;text-align:center;font-weight:750;font-size:19px;background:#fff;color:#0650b0}
+label:focus-within{outline:3px solid #ffd27a;outline-offset:3px}input{position:absolute;opacity:0;width:1px;height:1px}
+</style></head><body><canvas id="fondo"></canvas>
+<main><header><h1>Chapuzón</h1><div id="estado" role="status">Buscando tu Mac</div></header>
+<div id="vacio"><p>Lánzale una foto a tu Mac</p><small>Zima la recoge del otro lado.</small></div>
+<div id="pista" role="status">Lánzala hacia tu Mac</div><div id="lista"></div><div id="lugar"></div>
+<label>Elegir fotos<input id="elige" type="file" accept="image/*" multiple></label></main><canvas id="agua"></canvas>
+<script>const K=new URLSearchParams(location.search).get('k')||'';document.write('<script src="/agua.js?k='+encodeURIComponent(K)+'"><\/script>')</script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id), fotos = new Map(), azar = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
+let W, H; const cf = $('fondo').getContext('2d'), ca = $('agua').getContext('2d')
+function medir() { const d = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; for (const c of [cf, ca]) { c.canvas.width = W * d; c.canvas.height = H * d; c.setTransform(d, 0, 0, d, 0, 0) } }
+addEventListener('resize', medir); medir()
+if (navigator.standalone && innerHeight < screen.height - 20) document.body.classList.add('corta')
+
+// ---- Connection ----
+let ws, reintento = 400
+const conectado = () => ws?.readyState === 1 && ws.listo
+function estado(si, t) { $('estado').textContent = t; $('estado').className = si ? 'si' : '' }
+function conectar() {
+  if (ws && ws.readyState < 2) return
+  const s = ws = new WebSocket(`ws://${location.hostname}:{{WS}}/`)
+  s.onopen = () => s.send(JSON.stringify({ t: 'hola', k: K }))
+  s.onmessage = e => {
+    const m = JSON.parse(e.data), v = envios.get(m.id)
+    if (m.t === 'listo') { s.listo = true; reintento = 400; estado(true, 'Conectado a tu Mac') }
+    else if (v && m.t === 'llego') { envios.delete(m.id); v.el.classList.remove('fuera', 'mal'); v.el.classList.add('ya'); $('pista').textContent = 'Llegó a tu escritorio'; regresa() }
+    else if (v && m.t === 'fallo') fallo(m.id)
+  }
+  s.onclose = () => { if (s !== ws) return; estado(false, 'Buscando tu Mac'); setTimeout(conectar, reintento); reintento = Math.min(4000, reintento * 1.6) }
+}
+const di = m => { if (conectado()) ws.send(JSON.stringify(m)) }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conectar() })
+const envios = new Map()
+function fallo(id) { const v = envios.get(id); if (!v) return; envios.delete(id); v.el.classList.remove('fuera'); v.el.classList.add('mal'); $('pista').textContent = 'Esa foto no llegó. Lánzala otra vez.'; regresa() }
+
+// ---- Choosing photos ----
+$('elige').onchange = async e => {
+  const lista = [...e.target.files]; e.target.value = ''; let malas = 0
+  for (const a of lista) {
+    try {
+      const url = URL.createObjectURL(a), img = new Image(); img.src = url; await img.decode()
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), m = document.createElement('canvas'); m.width = Math.round(img.naturalWidth * k); m.height = Math.round(img.naturalHeight * k)
+      m.getContext('2d').drawImage(img, 0, 0, m.width, m.height); URL.revokeObjectURL(url)
+      const mini = m.toDataURL('image/jpeg', 0.82), el = document.createElement('div')
+      el.className = 'f'; el.append(document.createElement('i')); el.firstChild.style.backgroundImage = `url(${mini})`; el.style.setProperty('--g', (Math.random() * 2 + 0.8) * (fotos.size % 2 ? 1 : -1) + 'deg'); el.style.setProperty('--ar', lim(m.width / m.height, 0.72, 1.5)); el.setAttribute('role', 'img'); el.setAttribute('aria-label', a.name)
+      fotos.set(el, { a, m, mini, el, ar: m.width / m.height }); $('lista').prepend(el); document.body.classList.add('con')
+    } catch { malas++ }
+  }
+  mide()
+  $('pista').textContent = malas ? 'Algunas fotos no se pudieron abrir' : fotos.size === 1 ? 'Lánzala hacia tu Mac' : 'Lanza una hacia tu Mac'
+}
+
+// With few photos there is nothing to scroll, so a drag in any direction lifts the photo
+function mide() { const l = $('lista'), n = fotos.size < 2 ? 1 : fotos.size < 5 ? 2 : 3; l.dataset.col = n; l.style.setProperty('--col', n); l.classList.toggle('fija', l.scrollHeight <= l.clientHeight + 1) }
+addEventListener('resize', mide)
+
+// ---- Dragging ----
+const ZIMA = hojaZima('/zima-tel.webp?k=' + encodeURIComponent(K), 36)
+const gotas = new Gotas(); let d = null, vuelos = [], sale = 0, vs = 0, olaY = 0, olaB = 'izq'
+const caja = f => { const b = Math.min(W * 0.46, H * 0.3); return { w: b * Math.sqrt(f.ar), h: b / Math.sqrt(f.ar) } }
+$('lista').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.f'), f = fotos.get(el); if (!f || d) return
+  d = { f, el, id: null, pid: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, vx: 0, te: e.timeStamp, k: 0, ...caja(f) }
+  d.reloj = setTimeout(levantar, 220)
+})
+function levantar() {
+  if (!d || d.id) return
+  clearTimeout(d.reloj)
+  if (!conectado()) { $('pista').textContent = 'Tu Mac no responde. Revisa que Chapuzón esté abierto y en el mismo Wi-Fi.'; d = null; return }
+  d.id = azar(); d.el.classList.add('fuera'); d.el.classList.remove('ya', 'mal'); try { d.el.setPointerCapture(d.pid) } catch {}
+  $('pista').textContent = 'Suéltala en el borde'
+  di({ t: 'toma', id: d.id, mini: d.f.mini, ar: d.f.ar })
+}
+addEventListener('pointermove', e => {
+  if (!d || e.pointerId !== d.pid) return
+  const dt = Math.max(1, e.timeStamp - d.te); d.vx = mezcla(d.vx, (e.clientX - d.x) / dt, 0.5); d.te = e.timeStamp; d.x = e.clientX; d.y = e.clientY
+  const ax = Math.abs(d.x - d.x0), ay = Math.abs(d.y - d.y0)
+  if (!d.id && (ax > 9 && ax > ay || Math.hypot(ax, ay) > 12 && $('lista').classList.contains('fija'))) levantar()
+})
+document.addEventListener('touchmove', e => { if (d?.id) e.preventDefault() }, { passive: false })
+/// How much of the photo is already beyond the edge of the phone, and which edge.
+function cruce(x, w) { const i = w / 2 - x, r = x + w / 2 - W; return i > r ? { lado: 'izq', p: lim(i / w) } : { lado: 'der', p: lim(r / w) } }
+function soltar(e) {
+  if (!d || e.pointerId !== d.pid) return
+  clearTimeout(d.reloj); const q = d; d = null
+  if (!q.id) return
+  const z = cruce(q.x, q.w), hacia = z.lado === 'izq' ? -1 : 1, tiron = q.vx * hacia > 0.55
+  if (e.type === 'pointerup' && (z.p > 0.3 || (tiron && (z.lado === 'izq' ? q.x < W * 0.6 : q.x > W * 0.4)))) lanzar(q, z, hacia)
+  else { di({ t: 'vuelve', id: q.id }); q.el.classList.remove('fuera'); $('pista').textContent = 'Llévala hasta el borde y suéltala' }
+}
+addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar)
+async function lanzar(q, z, hacia) {
+  envios.set(q.id, q)
+  di({ t: 'mueve', id: q.id, lado: z.lado, p: z.p, y: lim(q.y / H) }); di({ t: 'suelta', id: q.id, lado: z.lado, p: Math.max(z.p, 0.5), y: lim(q.y / H) })
+  vuelos.push({ ...q, hacia, v: Math.max(W * 1.6, Math.abs(q.vx) * 1000) }); gotas.salpica(hacia < 0 ? 0 : W, q.y, -hacia, H * 0.55, 26, 5); vs += W * 1.4
+  $('pista').textContent = 'Zima la lleva…'; nado = { modo: 'va', dir: hacia, x: nado.x, v: 0 }
+  try {
+    const r = await fetch(`/foto?k=${encodeURIComponent(K)}&id=${q.id}&n=${encodeURIComponent(q.f.a.name || '')}`, { method: 'POST', body: q.f.a, headers: { 'Content-Type': 'application/octet-stream' }, signal: AbortSignal.timeout(24000) })
+    if (!r.ok) throw r.status
+    setTimeout(() => fallo(q.id), 15000)
+  } catch { di({ t: 'fallo', id: q.id }); fallo(q.id) }
+}
+
+// ---- Drawing ----
+let antes = performance.now(), T = 0, ultimo = 0, sitio = null, giro = 0, ciclo = 0, nado = { modo: 'espera', dir: 1, x: 0, v: 0 }
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+function regresa() { if (!envios.size && nado.modo === 'va') nado = { modo: 'vuelve', dir: 1, x: -W * 1.2, v: 0 } }
+function rayos() {                                    // sunlight coming down through the water
+  for (let i = 0; i < 4; i++) for (let k = 1; k <= 5; k++) {      // five widths on top of each other: soft edges
+    const x = W * (0.12 + i * 0.27) + Math.sin(T * 0.25 + i * 2) * W * 0.05, a = W * (0.09 + 0.05 * (i % 2)) * k / 5, l = H * (0.5 + 0.12 * (i % 3)), g = cf.createLinearGradient(0, 0, 0, l)
+    g.addColorStop(0, 'rgba(215,243,255,.045)'); g.addColorStop(1, 'rgba(160,220,255,0)')
+    cf.beginPath(); cf.moveTo(x - a, 0); cf.lineTo(x + a, 0); cf.lineTo(x + a * 2.6 - W * 0.16, l); cf.lineTo(x - a * 2.6 - W * 0.16, l); cf.fillStyle = g; cf.fill()
+  }
+}
+/// Zima is always there: big on the first screen, waiting under the photos after that. She leaves with each photo and comes back.
+function dibujaZima(dt) {
+  const con = document.body.classList.contains('con'), c = con && $('lugar').getBoundingClientRect()
+  const meta = con ? { y: c.top + c.height * 0.42, L: Math.min(W * 0.66, c.height * 2.5) } : { y: H * 0.36, L: Math.min(W * 0.82, 420) }
+  sitio ??= { ...meta }; const k = 1 - Math.exp(-dt * 5); sitio.y = mezcla(sitio.y, meta.y, k); sitio.L = mezcla(sitio.L, meta.L, k)
+  if (nado.modo === 'va') { nado.v += nado.dir * W * 5 * dt; nado.x = lim(nado.x + nado.v * dt, -W * 1.3, W * 1.3) }
+  if (nado.modo === 'vuelve') { nado.x *= Math.exp(-dt * 2.4); if (Math.abs(nado.x) < 1) nado.modo = 'espera' }
+  giro += lim((nado.dir < 0 ? Math.PI : 0) - giro, -dt * 11, dt * 11); ciclo += dt * (quieto ? 0.12 : nado.modo === 'espera' ? 0.55 : 1.1)
+  const L = sitio.L, s = nado.dir, x0 = W / 2 + nado.x + s * L * 0.465 + (quieto ? 0 : Math.sin(T * 0.7) * W * 0.015), y0 = sitio.y + (quieto ? 0 : Math.sin(T * 1.1) * H * 0.008)
+  if (Math.abs(nado.x) > W * 1.2) return
+  const alto = d => y0 + Math.sin(d / L * 3.4 - T * 1.6) * L * 0.04
+  zima(cf, ZIMA, { espina: d => ({ x: x0 - s * d, y: alto(d) }), largo: L, giro, ciclo })
+}
+function cuadro(ahora) {
+  const dt = Math.min(0.04, (ahora - antes) / 1000); antes = ahora; T += dt
+  cf.clearRect(0, 0, W, H); rayos(); dibujaZima(dt)
+  ca.clearRect(0, 0, W, H)
+  let pide = 0
+  if (d?.id) {
+    d.k = mezcla(d.k, 1, 1 - Math.exp(-dt * 16)); const z = cruce(d.x, d.w)
+    const cerca = lim(1 - (z.lado === 'izq' ? d.x - d.w / 2 : W - d.x - d.w / 2) / (W * 0.25)); olaB = z.lado; olaY = d.y; pide = d.w * (0.16 * cerca + 0.55 * z.p)
+    if (ahora - ultimo > 15) { ultimo = ahora; di({ t: 'mueve', id: d.id, lado: z.lado, p: z.p, y: lim(d.y / H) }) }
+  }
+  vs += ((pide - sale) * 190 - vs * 15) * dt; sale = Math.max(0, sale + vs * dt)
+  if (sale > 0.5) ola(ca, W, { borde: olaB, y: olaY, alto: H * 0.15, sale, t: T })
+  if (d?.id) foto(ca, d.f.m, d.x, d.y, d.w * mezcla(0.7, 1, d.k), d.h * mezcla(0.7, 1, d.k), lim(d.vx * 0.08, -0.12, 0.12))
+  for (const v of vuelos) { v.x += v.hacia * v.v * dt; foto(ca, v.f.m, v.x, v.y, v.w, v.h, v.hacia * 0.06) }
+  vuelos = vuelos.filter(v => v.x > -v.w && v.x < W + v.w)
+  if (d?.id || vuelos.length) ola(ca, W, { borde: olaB, y: olaY, alto: H * 0.13, sale: sale * 0.8, t: T }, true)
+  gotas.paso(dt, H * 1.4); gotas.dibuja(ca); requestAnimationFrame(cuadro)
+}
+conectar(); requestAnimationFrame(cuadro)
+</script></body></html>
