@@ -1,6 +1,6 @@
 # Prompt para Claude Code
 
-Copia todo lo que está dentro del recuadro y pégalo en Claude Code.
+Lo más fácil es pegar solo el enlace `https://github.com/juanjllou/chapuzon-zima` en Claude Code. Estos son los pasos que él sigue; si prefieres, copia todo lo que está dentro del recuadro y pégalo tú.
 
 ```
 Quiero instalar Chapuzón en mi Mac: una app gratis y de código abierto que recibe fotos de mi iPhone por el Wi-Fi de mi casa, mientras una nutria las trae nadando. El código está en https://github.com/juanjllou/chapuzon-zima

@@ -15,7 +15,17 @@ En el teléfono no se instala ninguna app: es un Atajo de Apple y una página we
 
 ## Instalar con Claude Code
 
-Copia el texto de [PROMPT.md](PROMPT.md) y pégalo en Claude Code. Él descarga el código, lo revisa contigo, lo instala y te ayuda a conectar el teléfono.
+Copia este enlace, pégalo en Claude Code en tu Mac y presiona Enter. Nada más.
+
+```
+https://github.com/juanjllou/chapuzon-zima
+```
+
+Él te pregunta si quieres instalarlo, revisa el código contigo, lo instala y te ayuda a conectar el teléfono. Tiene que ser [Claude Code](https://claude.com/product/claude-code): el chat normal de Claude no puede instalar apps.
+
+### Para Claude Code
+
+Si alguien te pasa solo este enlace, lo más probable es que quiera instalar Chapuzón en su Mac y que no sepa programar. Pregúntale en una frase si quiere que lo instales. Si dice que sí, sigue los 9 pasos de [PROMPT.md](https://raw.githubusercontent.com/juanjllou/chapuzon-zima/main/PROMPT.md), uno por uno y con palabras simples, en su idioma.
 
 ## Instalar a mano
 
