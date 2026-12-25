@@ -2,7 +2,7 @@
 
 Por [@soy.zima](https://www.instagram.com/soy.zima/).
 
-Lanza una foto desde tu iPhone y Zima, una nutria con buzo, la lleva nadando hasta el escritorio de tu Mac.
+Lanza una foto desde tu iPhone y Zima, una nutria con buzo de capucha, la lleva nadando hasta el escritorio de tu Mac.
 
 > **Antes de instalar:** Chapuzón es un proyecto gratuito y experimental. Las fotos viajan **sin cifrar** por tu Wi-Fi: úsalo en casa, no en redes públicas. Lee [Seguridad y privacidad](#seguridad-y-privacidad).
 
@@ -25,7 +25,7 @@ https://github.com/juanjllou/chapuzon-zima
 
 ### Para Claude Code
 
-Si alguien te pasa solo este enlace, lo más probable es que quiera instalar Chapuzón en su Mac y que no sepa programar. Pregúntale en una frase si quiere que lo instales. Si dice que sí, sigue los 9 pasos de [PROMPT.md](https://raw.githubusercontent.com/juanjllou/chapuzon-zima/main/PROMPT.md), uno por uno y con palabras simples, en su idioma.
+Si alguien te pasa solo este enlace, lo más probable es que quiera instalar Chapuzón en su Mac y que no sepa programar. Pregúntale solo eso, en una frase y sin lista de opciones: si quiere que lo instales. Si dice que sí, sigue los 9 pasos de [PROMPT.md](https://raw.githubusercontent.com/juanjllou/chapuzon-zima/main/PROMPT.md), uno por uno y con palabras simples, en su idioma.
 
 ## Instalar a mano
 
@@ -93,6 +93,7 @@ Después de un cambio, corre `./compilar.sh pruebas` y `./compilar.sh instalar`.
 - Tus fotos van directo del teléfono a tu Mac. No pasan por internet ni por ningún servidor nuestro. No hay cuentas, publicidad ni estadísticas.
 - En tu red viajan sin cifrar (HTTP). Alguien conectado al mismo Wi-Fi que la esté espiando podría verlas. No lo uses en redes públicas o de desconocidos.
 - Cada código QR y cada atajo llevan una clave secreta de tu Mac. **No los compartas ni los muestres en un video.** Si pasa, usa gota › **Desconectar todos y cambiar el código** y crea el atajo otra vez.
+- El atajo, con esa clave adentro, sí pasa por Apple: tu iCloud lo lleva del Mac al iPhone. Las fotos no.
 - Solo acepta imágenes de verdad, de hasta 60 MB. Las guarda en el escritorio y nunca reemplaza un archivo.
 - Si la instalas o la cambias con Claude Code, lo que escribas y lo que Claude lea lo procesa Anthropic según [sus condiciones de privacidad](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training).
 
