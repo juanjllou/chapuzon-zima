@@ -32,7 +32,8 @@ Si alguien te pasa solo este enlace, lo más probable es que quiera instalar Cha
 Necesitas macOS 13 o más nuevo y las herramientas de Apple (`xcode-select --install`). No hace falta Xcode.
 
 ```
-git clone https://github.com/juanjllou/chapuzon-zima.git ~/Chapuzon
+curl -fL https://github.com/juanjllou/chapuzon-zima/releases/latest/download/chapuzon.zip -o /tmp/chapuzon.zip
+unzip -q /tmp/chapuzon.zip -d ~
 cd ~/Chapuzon
 ./compilar.sh pruebas     # opcional: pruebas de la lógica
 ./compilar.sh instalar    # compila, copia a Aplicaciones y abre la app
